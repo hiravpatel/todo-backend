@@ -1,0 +1,39 @@
+{
+  "name": "todo-backend",
+  "version": "1.0.0",
+  "description": "Todo Backend with Authentication",
+  "main": "dist/app.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node dist/app.js",
+    "dev": "tsx src/app.ts",
+    "build": "tsc",
+    "build:dev": "tsc --watch"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.6.0",
+    "typeorm": "^0.3.17",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "dotenv": "^16.3.1",
+    "class-validator": "^0.14.0",
+    "class-transformer": "^0.5.1",
+    "cors": "^2.8.5",
+    "helmet": "^7.0.0",
+    "swagger-ui-express": "^5.0.0",
+    "swagger-jsdoc": "^6.2.8",
+    "express-rate-limit": "^7.1.5",
+    "reflect-metadata": "^0.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.17",
+    "@types/node": "^20.4.5",
+    "@types/bcryptjs": "^2.4.3",
+    "@types/jsonwebtoken": "^9.0.3",
+    "@types/cors": "^2.8.13",
+    "typescript": "^5.1.6",
+    "tsx": "^4.7.0",
+    "@types/swagger-ui-express": "^4.1.3"
+  }
+}
