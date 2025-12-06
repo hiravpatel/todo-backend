@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Animation for screen transitions */
+        .screen {
+            transition: opacity 0.3s ease;
+        }
+        
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 left-0 right-0 bg-blue-600 text-white p-4 z-10 flex justify-between items-center shadow-lg">
+        <div class="flex items-center">
+            <i class="fas fa-tasks text-xl mr-2"></i>
+            <h1 class="text-xl font-bold">Todo App</h1>
+        </div>
+        <div class="flex space-x-4">
+            <button id="loginNav" class="bg-white text-blue-600 px-3 py-1 rounded font-medium">Login</button>
+            <button id="registerNav" class="bg-blue-800 text-white px-3 py-1 rounded font-medium">Register</button>
+        </div>
+    </nav>
+
+    <div class="pt-16 pb-8 px-4 max-w-md mx-auto">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="screen">
+            <div class="text-center mb-10">
+                <div class="w-32 h-32 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-6">
+                    <i class="fas fa-tasks text-blue-600 text-6xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Organize Your Life</h2>
+                <p class="text-gray-600 mb-8">Create tasks, set categories, add subtasks and stay productive with our intuitive todo app.</p>
+                <div class="flex flex-col space-y-4">
+                    <button id="goToLogin" class="bg-blue-600 text-white py-3 rounded-lg font-medium text-lg shadow-md">Login</button>
+                    <button id="goToRegister" class="bg-white text-blue-600 border border-blue-600 py-3 rounded-lg font-medium text-lg">Create Account</button>
+                </div>
+            </div>
+            
+            <div class="mt-12">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">Features</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-lg shadow text-center">
+                        <div class="w-12 h-12 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="fas fa-layer-group text-blue-600"></i>
+                        </div>
+                        <h4 class="font-medium text-gray-800">Categories</h4>
+                        <p class="text-sm text-gray-600 mt-1">Organize by category</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow text-center">
+                        <div class="w-12 h-12 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="fas fa-calendar-alt text-green-600"></i>
+                        </div>
+                        <h4 class="font-medium text-gray-800">Schedule</h4>
+                        <p class="text-sm text-gray-600 mt-1">Set recurring tasks</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow text-center">
+                        <div class="w-12 h-12 mx-auto bg-purple-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="fas fa-list-check text-purple-600"></i>
+                        </div>
+                        <h4 class="font-medium text-gray-800">Subtasks</h4>
+                        <p class="text-sm text-gray-600 mt-1">Break down tasks</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow text-center">
+                        <div class="w-12 h-12 mx-auto bg-yellow-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="fas fa-paperclip text-yellow-600"></i>
+                        </div>
+                        <h4 class="font-medium text-gray-800">Attachments</h4>
+                        <p class="text-sm text-gray-600 mt-1">Add files to tasks</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Screen -->
+        <div id="registerScreen" class="screen hidden">
+            <div class="mb-8">
+                <button id="backFromRegister" class="text-blue-600 mb-4 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Back
+                </button>
+                <h2 class="text-2xl font-bold text-gray-800">Create Account</h2>
+                <p class="text-gray-600">Register to start organizing your tasks</p>
+            </div>
+            
+            <form id="registerForm" class="space-y-5">
+                <div>
+                    <label for="username" class="block text-gray-700 mb-2">Username *</label>
+                    <input type="text" id="username" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Enter username" required>
+                </div>
+                
+                <div>
+                    <label for="email" class="block text-gray-700 mb-2">Email Address *</label>
+                    <input type="email" id="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Enter your email" required>
+                </div>
+                
+                <div>
+                    <label for="password" class="block text-gray-700 mb-2">Password *</label>
+                    <input type="password" id="password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Create a password" required>
+                    <p class="text-xs text-gray-500 mt-1">Password must be at least 8 characters</p>
+                </div>
+                
+                <div>
+                    <label for="confirmPassword" class="block text-gray-700 mb-2">Confirm Password *</label>
+                    <input type="password" id="confirmPassword" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Confirm your password" required>
+                </div>
+                
+                <div class="flex items-center">
+                    <input type="checkbox" id="terms" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" required>
+                    <label for="terms" class="ml-2 text-gray-700 text-sm">I agree to the Terms & Conditions</label>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium text-lg shadow-md hover:bg-blue-700 transition">Create Account</button>
+                
+                <div class="text-center">
+                    <p class="text-gray-600">Already have an account? <button type="button" id="goToLoginFromRegister" class="text-blue-600 font-medium">Login</button></p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="loginScreen" class="screen hidden">
+            <div class="mb-8">
+                <button id="backFromLogin" class="text-blue-600 mb-4 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Back
+                </button>
+                <h2 class="text-2xl font-bold text-gray-800">Welcome Back</h2>
+                <p class="text-gray-600">Login to continue to your todo list</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label for="loginUsernameEmail" class="block text-gray-700 mb-2">Username or Email *</label>
+                    <input type="text" id="loginUsernameEmail" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Enter username or email" required>
+                </div>
+                
+                <div>
+                    <label for="loginPassword" class="block text-gray-700 mb-2">Password *</label>
+                    <input type="password" id="loginPassword" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="rememberMe" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                        <label for="rememberMe" class="ml-2 text-gray-700 text-sm">Remember me</label>
+                    </div>
+                    <a href="#" class="text-blue-600 text-sm">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium text-lg shadow-md hover:bg-blue-700 transition">Login</button>
+                
+                <div class="text-center">
+                    <p class="text-gray-600">Don't have an account? <button type="button" id="goToRegisterFromLogin" class="text-blue-600 font-medium">Register</button></p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboardScreen" class="screen hidden">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Dashboard</h2>
+                    <p class="text-gray-600">Welcome back, Alex!</p>
+                </div>
+                <button id="logoutBtn" class="bg-red-100 text-red-600 px-4 py-2 rounded-lg font-medium flex items-center">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                </button>
+            </div>
+            
+            <!-- Stats Summary -->
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Tasks</p>
+                            <h3 class="text-2xl font-bold text-gray-800">12</h3>
+                        </div>
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-tasks text-blue-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-green-600 text-xs mt-2"><i class="fas fa-arrow-up mr-1"></i> 2 from yesterday</p>
+                </div>
+                
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Completed</p>
+                            <h3 class="text-2xl font-bold text-gray-800">8</h3>
+                        </div>
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-check text-green-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-green-600 text-xs mt-2"><i class="fas fa-arrow-up mr-1"></i> 3 from yesterday</p>
+                </div>
+            </div>
+            
+            <!-- Categories Section -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Categories</h3>
+                    <button id="addCategoryBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium flex items-center">
+                        <i class="fas fa-plus mr-2"></i> Add Category
+                    </button>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="bg-white p-4 rounded-lg shadow flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-briefcase text-blue-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-800">Work</h4>
+                                <p class="text-sm text-gray-600">5 tasks</p>
+                            </div>
+                        </div>
+                        <button class="text-blue-600">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white p-4 rounded-lg shadow flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-home text-green-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-800">Personal</h4>
+                                <p class="text-sm text-gray-600">4 tasks</p>
+                            </div>
+                        </div>
+                        <button class="text-blue-600">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white p-4 rounded-lg shadow flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-shopping-cart text-purple-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-800">Shopping</h4>
+                                <p class="text-sm text-gray-600">3 tasks</p>
+                            </div>
+                        </div>
+                        <button class="text-blue-600">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Today's Tasks -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Today's Tasks</h3>
+                    <button id="addTaskBtn" class="bg-green-600 text-white px-4 py-2 rounded-lg font-medium flex items-center">
+                        <i class="fas fa-plus mr-2"></i> Add Task
+                    </button>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center">
+                                <input type="checkbox" class="h-5 w-5 text-green-600 rounded focus:ring-green-500">
+                                <h4 class="font-medium text-gray-800 ml-3">Team meeting</h4>
+                            </div>
+                            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">Work</span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Weekly sync with the development team at 10 AM</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-gray-500 text-sm">
+                                <i class="fas fa-calendar-alt mr-1"></i>
+                                <span>Today, 10:00 AM</span>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="text-blue-600 text-sm"><i class="fas fa-edit"></i></button>
+                                <button class="text-red-600 text-sm"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center">
+                                <input type="checkbox" class="h-5 w-5 text-green-600 rounded focus:ring-green-500">
+                                <h4 class="font-medium text-gray-800 ml-3">Buy groceries</h4>
+                            </div>
+                            <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">Shopping</span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Milk, eggs, bread, fruits and vegetables</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-gray-500 text-sm">
+                                <i class="fas fa-calendar-alt mr-1"></i>
+                                <span>Today, 6:00 PM</span>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="text-blue-600 text-sm"><i class="fas fa-edit"></i></button>
+                                <button class="text-red-600 text-sm"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Category Screen -->
+        <div id="addCategoryScreen" class="screen hidden">
+            <div class="mb-8">
+                <button id="backFromAddCategory" class="text-blue-600 mb-4 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Back
+                </button>
+                <h2 class="text-2xl font-bold text-gray-800">Add Category</h2>
+                <p class="text-gray-600">Create a new category for your tasks</p>
+            </div>
+            
+            <form id="addCategoryForm" class="space-y-5">
+                <div>
+                    <label for="categoryName" class="block text-gray-700 mb-2">Category Name *</label>
+                    <input type="text" id="categoryName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="e.g., Work, Personal, Shopping" required>
+                </div>
+                
+                <div>
+                    <label for="categoryColor" class="block text-gray-700 mb-2">Color</label>
+                    <div class="flex space-x-3">
+                        <div class="w-10 h-10 bg-blue-500 rounded-lg cursor-pointer border-2 border-blue-500"></div>
+                        <div class="w-10 h-10 bg-green-500 rounded-lg cursor-pointer border border-gray-300"></div>
+                        <div class="w-10 h-10 bg-purple-500 rounded-lg cursor-pointer border border-gray-300"></div>
+                        <div class="w-10 h-10 bg-yellow-500 rounded-lg cursor-pointer border border-gray-300"></div>
+                        <div class="w-10 h-10 bg-red-500 rounded-lg cursor-pointer border border-gray-300"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="categoryIcon" class="block text-gray-700 mb-2">Icon</label>
+                    <div class="grid grid-cols-4 gap-3">
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer border border-gray-300">
+                            <i class="fas fa-briefcase text-gray-600"></i>
+                        </div>
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer border border-gray-300">
+                            <i class="fas fa-home text-gray-600"></i>
+                        </div>
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer border border-gray-300">
+                            <i class="fas fa-shopping-cart text-gray-600"></i>
+                        </div>
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer border border-gray-300">
+                            <i class="fas fa-heart text-gray-600"></i>
+                        </div>
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer border border-gray-300">
+                            <i class="fas fa-dumbbell text-gray-600"></i>
+                        </div>
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer border border-gray-300">
+                            <i class="fas fa-book text-gray-600"></i>
+                        </div>
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer border border-gray-300">
+                            <i class="fas fa-utensils text-gray-600"></i>
+                        </div>
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer border border-gray-300">
+                            <i class="fas fa-car text-gray-600"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium text-lg shadow-md hover:bg-blue-700 transition">Create Category</button>
+            </form>
+        </div>
+
+        <!-- Add Task Screen -->
+        <div id="addTaskScreen" class="screen hidden">
+            <div class="mb-8">
+                <button id="backFromAddTask" class="text-blue-600 mb-4 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Back
+                </button>
+                <h2 class="text-2xl font-bold text-gray-800">Add New Task</h2>
+                <p class="text-gray-600">Create a new task with details</p>
+            </div>
+            
+            <form id="addTaskForm" class="space-y-5">
+                <div>
+                    <label for="taskTitle" class="block text-gray-700 mb-2">Task Title *</label>
+                    <input type="text" id="taskTitle" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="What needs to be done?" required>
+                </div>
+                
+                <div>
+                    <label for="taskCategory" class="block text-gray-700 mb-2">Category *</label>
+                    <select id="taskCategory" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
+                        <option value="">Select a category</option>
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                        <option value="shopping">Shopping</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="taskDescription" class="block text-gray-700 mb-2">Description</label>
+                    <textarea id="taskDescription" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Add details about your task..."></textarea>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="taskDate" class="block text-gray-700 mb-2">Due Date</label>
+                        <input type="date" id="taskDate" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+                    
+                    <div>
+                        <label for="taskTime" class="block text-gray-700 mb-2">Time</label>
+                        <input type="time" id="taskTime" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">Repeat</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" class="bg-gray-200 text-gray-800 px-3 py-2 rounded-lg">Daily</button>
+                        <button type="button" class="bg-gray-200 text-gray-800 px-3 py-2 rounded-lg">Weekdays</button>
+                        <button type="button" class="bg-blue-600 text-white px-3 py-2 rounded-lg">Weekly</button>
+                        <button type="button" class="bg-gray-200 text-gray-800 px-3 py-2 rounded-lg">Monthly</button>
+                        <button type="button" class="bg-gray-200 text-gray-800 px-3 py-2 rounded-lg">Never</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">Add Subtasks</label>
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="text" class="flex-grow p-2 border border-gray-300 rounded-lg" placeholder="Add a subtask">
+                            <button type="button" class="ml-2 bg-blue-600 text-white p-2 rounded-lg">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center bg-gray-50 p-2 rounded">
+                                <input type="checkbox" class="h-4 w-4 text-blue-600 rounded">
+                                <span class="ml-2 text-gray-800">Prepare meeting agenda</span>
+                                <button class="ml-auto text-red-600">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center bg-gray-50 p-2 rounded">
+                                <input type="checkbox" class="h-4 w-4 text-blue-600 rounded">
+                                <span class="ml-2 text-gray-800">Review project status</span>
+                                <button class="ml-auto text-red-600">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">Attachments</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-3"></i>
+                        <p class="text-gray-600 mb-2">Drag & drop files here or</p>
+                        <button type="button" class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg">Browse Files</button>
+                        <p class="text-gray-500 text-xs mt-2">Max file size: 10MB</p>
+                    </div>
+                    <div class="mt-3">
+                        <div class="flex items-center justify-between bg-gray-50 p-3 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-file-pdf text-red-500 mr-3"></i>
+                                <div>
+                                    <p class="text-gray-800 font-medium">Project.pdf</p>
+                                    <p class="text-gray-500 text-sm">2.4 MB</p>
+                                </div>
+                            </div>
+                            <button class="text-red-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center">
+                    <input type="checkbox" id="archiveTask" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                    <label for="archiveTask" class="ml-2 text-gray-700">Archive task after completion</label>
+                </div>
+                
+                <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-medium text-lg shadow-md hover:bg-green-700 transition">Create Task</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fixed bottom-6 right-6 z-10">
+        <button id="fab" class="w-14 h-14 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-blue-700 transition">
+            <i class="fas fa-plus text-xl"></i>
+        </button>
+    </div>
+
+    <script>
+        // Screen management
+        const screens = {
+            welcome: document.getElementById('welcomeScreen'),
+            register: document.getElementById('registerScreen'),
+            login: document.getElementById('loginScreen'),
+            dashboard: document.getElementById('dashboardScreen'),
+            addCategory: document.getElementById('addCategoryScreen'),
+            addTask: document.getElementById('addTaskScreen')
+        };
+        
+        // Navigation functions
+        function showScreen(screenToShow) {
+            // Hide all screens
+            Object.values(screens).forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            
+            // Show the requested screen
+            screens[screenToShow].classList.remove('hidden');
+            
+            // Update FAB visibility
+            const fab = document.getElementById('fab');
+            if (screenToShow === 'dashboard') {
+                fab.classList.remove('hidden');
+            } else {
+                fab.classList.add('hidden');
+            }
+        }
+        
+        // Navigation event listeners
+        document.getElementById('goToLogin').addEventListener('click', () => showScreen('login'));
+        document.getElementById('goToRegister').addEventListener('click', () => showScreen('register'));
+        document.getElementById('goToLoginFromRegister').addEventListener('click', () => showScreen('login'));
+        document.getElementById('goToRegisterFromLogin').addEventListener('click', () => showScreen('register'));
+        document.getElementById('loginNav').addEventListener('click', () => showScreen('login'));
+        document.getElementById('registerNav').addEventListener('click', () => showScreen('register'));
+        
+        // Back buttons
+        document.getElementById('backFromRegister').addEventListener('click', () => showScreen('welcome'));
+        document.getElementById('backFromLogin').addEventListener('click', () => showScreen('welcome'));
+        document.getElementById('backFromAddCategory').addEventListener('click', () => showScreen('dashboard'));
+        document.getElementById('backFromAddTask').addEventListener('click', () => showScreen('dashboard'));
+        
+        // Form submissions
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Account created successfully!');
+            showScreen('dashboard');
+        });
+        
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Logged in successfully!');
+            showScreen('dashboard');
+        });
+        
+        document.getElementById('addCategoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Category created successfully!');
+            showScreen('dashboard');
+        });
+        
+        document.getElementById('addTaskForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Task created successfully!');
+            showScreen('dashboard');
+        });
+        
+        // Dashboard buttons
+        document.getElementById('addCategoryBtn').addEventListener('click', () => showScreen('addCategory'));
+        document.getElementById('addTaskBtn').addEventListener('click', () => showScreen('addTask'));
+        document.getElementById('logoutBtn').addEventListener('click', () => showScreen('welcome'));
+        
+        // FAB button
+        document.getElementById('fab').addEventListener('click', () => {
+            // Show a menu of options for FAB
+            const action = confirm('What would you like to add?\nClick OK for Task, Cancel for Category');
+            if (action) {
+                showScreen('addTask');
+            } else {
+                showScreen('addCategory');
+            }
+        });
+        
+        // Color selection for categories
+        document.querySelectorAll('.w-10.h-10.rounded-lg').forEach(colorBox => {
+            colorBox.addEventListener('click', function() {
+                // Remove border from all color boxes
+                document.querySelectorAll('.w-10.h-10.rounded-lg').forEach(box => {
+                    box.classList.remove('border-2', 'border-blue-500');
+                    box.classList.add('border', 'border-gray-300');
+                });
+                
+                // Add border to selected color box
+                this.classList.remove('border', 'border-gray-300');
+                this.classList.add('border-2', 'border-blue-500');
+            });
+        });
+        
+        // Icon selection for categories
+        document.querySelectorAll('.w-12.h-12.bg-gray-100.rounded-lg').forEach(iconBox => {
+            iconBox.addEventListener('click', function() {
+                // Remove selected state from all icon boxes
+                document.querySelectorAll('.w-12.h-12.bg-gray-100.rounded-lg').forEach(box => {
+                    box.classList.remove('bg-blue-100', 'border-blue-500');
+                    box.classList.add('bg-gray-100', 'border-gray-300');
+                });
+                
+                // Add selected state to clicked icon box
+                this.classList.remove('bg-gray-100', 'border-gray-300');
+                this.classList.add('bg-blue-100', 'border-blue-500');
+            });
+        });
+        
+        // Repeat buttons for tasks
+        document.querySelectorAll('.bg-gray-200.text-gray-800.px-3.py-2.rounded-lg, .bg-blue-600.text-white.px-3.py-2.rounded-lg').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove selected state from all repeat buttons
+                document.querySelectorAll('.bg-gray-200.text-gray-800.px-3.py-2.rounded-lg, .bg-blue-600.text-white.px-3.py-2.rounded-lg').forEach(btn => {
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('bg-gray-200', 'text-gray-800');
+                });
+                
+                // Add selected state to clicked button
+                this.classList.remove('bg-gray-200', 'text-gray-800');
+                this.classList.add('bg-blue-600', 'text-white');
+            });
+        });
+        
+        // Initialize with welcome screen
+        showScreen('welcome');
+    </script>
+</body>
+</html>

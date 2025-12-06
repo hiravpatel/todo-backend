@@ -1,6 +1,11 @@
 import { DataSource } from 'typeorm';
 import dotenv from 'dotenv';
 import { User } from '../entities/User'; 
+import { TodoCategory } from '../entities/Category';
+import { TodoSubtask } from '../entities/Subtask';
+import { TodoTask } from '../entities/Task';
+import { TaskRecurrence } from '../entities/Recurrence';
+import { TaskAttachment } from '../entities/Attachment';
 
 dotenv.config();
 
@@ -13,7 +18,7 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_DATABASE || 'todo_app',
   synchronize: process.env.NODE_ENV === 'development',
   logging: process.env.NODE_ENV === 'development',
-  entities: [User],
+  entities: [User, TodoCategory, TodoSubtask, TodoTask, TaskRecurrence, TaskAttachment],
   migrations: [],
   subscribers: [],
 });
