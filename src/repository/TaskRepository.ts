@@ -1,7 +1,6 @@
-import { Repository, Between, Like } from 'typeorm';
+import { Repository, ObjectId } from 'typeorm';
 import { AppDataSource } from '../config/database';
 import { TodoTask } from '../entities/Task';
-import { TaskFilterDto } from '../dto/task.dto';
 
 export class TaskRepository {
   private repository: Repository<TodoTask>;
@@ -11,92 +10,104 @@ export class TaskRepository {
   }
 
   async create(taskData: Partial<TodoTask>): Promise<TodoTask> {
-    // simple-array handles conversion automatically
     const task = this.repository.create(taskData);
     return await this.repository.save(task);
   }
 
-  async findByUser(userId: string, filters?: TaskFilterDto): Promise<TodoTask[]> {
-    const query = this.repository.createQueryBuilder('task')
-      .leftJoinAndSelect('task.category', 'category')
-      .leftJoinAndSelect('task.subtasks', 'subtasks')
-      .leftJoinAndSelect('task.user', 'user')
-      .where('user.id = :userId', { userId });
-
+  async findByUser(userId: string, filters?: any): Promise<TodoTask[]> {
+    const where: any = { userId: userId };
+    
+    // Apply filters for MongoDB
     if (filters) {
       if (filters.categoryId) {
-        query.andWhere('task.categoryId = :categoryId', { categoryId: filters.categoryId });
+        where.categoryId = filters.categoryId;
       }
       if (filters.priority) {
-        query.andWhere('task.priority = :priority', { priority: filters.priority });
+        where.priority = filters.priority;
       }
       if (filters.isCompleted !== undefined) {
-        query.andWhere('task.isCompleted = :isCompleted', { isCompleted: filters.isCompleted });
+        where.isCompleted = filters.isCompleted;
       }
       if (filters.isArchived !== undefined) {
-        query.andWhere('task.isArchived = :isArchived', { isArchived: filters.isArchived });
+        where.isArchived = filters.isArchived;
       }
-      if (filters.startDate && filters.endDate) {
-        query.andWhere('task.dueDate BETWEEN :startDate AND :endDate', {
-          startDate: filters.startDate,
-          endDate: filters.endDate,
-        });
+      if (filters.dueDateFrom && filters.dueDateTo) {
+        where.dueDate = {
+          $gte: new Date(filters.dueDateFrom),
+          $lte: new Date(filters.dueDateTo)
+        };
+      } else if (filters.dueDateFrom) {
+        where.dueDate = { $gte: new Date(filters.dueDateFrom) };
+      } else if (filters.dueDateTo) {
+        where.dueDate = { $lte: new Date(filters.dueDateTo) };
       }
       if (filters.search) {
-        query.andWhere('(task.title LIKE :search OR task.description LIKE :search)', {
-          search: `%${filters.search}%`,
-        });
+        where.$or = [
+          { title: { $regex: filters.search, $options: 'i' } },
+          { description: { $regex: filters.search, $options: 'i' } }
+        ];
       }
     }
 
-    return await query
-      .orderBy('task.position', 'ASC')
-      .addOrderBy('task.dueDate', 'ASC')
-      .addOrderBy('task.createdAt', 'DESC')
-      .getMany();
+    return await this.repository.find({
+      where,
+      order: { 
+        position: 'ASC',
+        dueDate: 'ASC',
+        createdAt: 'DESC' 
+      }
+    });
   }
 
   async findById(id: string, userId: string): Promise<TodoTask | null> {
     return await this.repository.findOne({
-      where: { id, user: { id: userId } },
-      relations: ['category', 'subtasks', 'attachments', 'recurrences', 'user'],
+      where: { 
+        _id: new ObjectId(id),
+        userId: userId 
+      }
     });
   }
 
   async update(id: string, userId: string, taskData: Partial<TodoTask>): Promise<TodoTask | null> {
-    await this.repository.update({ id, user: { id: userId } }, taskData);
-    return await this.findById(id, userId);
+    const task = await this.findById(id, userId);
+    if (!task) return null;
+    
+    Object.assign(task, taskData);
+    return await this.repository.save(task);
   }
 
   async delete(id: string, userId: string): Promise<boolean> {
-    const result = await this.repository.delete({ id, user: { id: userId } });
+    const result = await this.repository.delete({
+      _id: new ObjectId(id),
+      userId: userId
+    });
     return result.affected ? result.affected > 0 : false;
   }
 
   async markComplete(id: string, userId: string): Promise<TodoTask | null> {
-    await this.repository.update(
-      { id, user: { id: userId } },
-      { isCompleted: true, completedAt: new Date() }
-    );
-    return await this.findById(id, userId);
+    return await this.update(id, userId, {
+      isCompleted: true,
+      completedAt: new Date()
+    });
+  }
+
+  async markIncomplete(id: string, userId: string): Promise<TodoTask | null> {
+    return await this.update(id, userId, {
+      isCompleted: false,
+      completedAt: null
+    });
   }
 
   async toggleArchive(id: string, userId: string): Promise<TodoTask | null> {
     const task = await this.findById(id, userId);
     if (!task) return null;
-
-    await this.repository.update(
-      { id, user: { id: userId } },
-      { isArchived: !task.isArchived }
-    );
-    return await this.findById(id, userId);
+    
+    return await this.update(id, userId, {
+      isArchived: !task.isArchived
+    });
   }
 
   async updatePosition(id: string, userId: string, position: number): Promise<TodoTask | null> {
-    await this.repository.update(
-      { id, user: { id: userId } },
-      { position }
-    );
-    return await this.findById(id, userId);
+    return await this.update(id, userId, { position });
   }
 }

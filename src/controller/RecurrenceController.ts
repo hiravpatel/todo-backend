@@ -61,7 +61,7 @@ export class RecurrenceController {
   update = async (req: Request, res: Response) => {
     try {
       const userId = req.user?.userId;
-      const { id } = req.params;
+      const { taskId, recurrenceIndex } = req.params; // Get index from params
       
       if (!userId) {
         return res.status(401).json({
@@ -70,7 +70,15 @@ export class RecurrenceController {
         });
       }
 
-      const result = await this.recurrenceService.updateRecurrence(id, userId, req.body);
+      const index = parseInt(recurrenceIndex, 10);
+      if (isNaN(index) || index < 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid recurrence index',
+        });
+      }
+
+      const result = await this.recurrenceService.updateRecurrence(taskId, userId, index, req.body);
       
       const status = result.success ? 200 : 404;
       res.status(status).json(result);
@@ -86,7 +94,7 @@ export class RecurrenceController {
   delete = async (req: Request, res: Response) => {
     try {
       const userId = req.user?.userId;
-      const { id } = req.params;
+      const { taskId, recurrenceIndex } = req.params; // Get index from params
       
       if (!userId) {
         return res.status(401).json({
@@ -95,7 +103,15 @@ export class RecurrenceController {
         });
       }
 
-      const result = await this.recurrenceService.deleteRecurrence(id, userId);
+      const index = parseInt(recurrenceIndex, 10);
+      if (isNaN(index) || index < 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid recurrence index',
+        });
+      }
+
+      const result = await this.recurrenceService.deleteRecurrence(taskId, userId, index);
       
       const status = result.success ? 200 : 404;
       res.status(status).json(result);

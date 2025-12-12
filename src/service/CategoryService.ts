@@ -16,9 +16,10 @@ export class CategoryService {
     category?: TodoCategory;
   }> {
     try {
+      // Create category with just userId, not user object
       const category = await this.categoryRepository.create({
         ...categoryData,
-        user: TypeORMHelper.getUserReference(userId), 
+        userId: userId, // Just pass userId as string
       });
 
       return {
@@ -34,6 +35,7 @@ export class CategoryService {
       };
     }
   }
+
 
 
   async getUserCategories(userId: string): Promise<{

@@ -1,34 +1,32 @@
+// src/entities/User.ts
 import {    
   Entity,
-  PrimaryGeneratedColumn,
+  ObjectIdColumn,
+  ObjectId,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  OneToMany,
   Index  
 } from 'typeorm'; 
-import { TodoCategory } from './Category';
-import { TodoTask } from './Task';
 
 @Entity('users')
 export class User {
+  @ObjectIdColumn()
+  _id: ObjectId;
 
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  get id(): string {
+    return this._id.toString();
+  }
 
-  @Column({ type: 'varchar', length: 50, nullable: true })
-  @Index({ unique: true, where: "username IS NOT NULL" })
+  @Column({ type: 'string', nullable: true })
+  @Index({ unique: true, sparse: true })
   username: string | null;
 
-  @Column({
-    type: 'varchar',
-    length: 100,
-    nullable: true,
-  })
-  @Index({ unique: true, where: "email IS NOT NULL" })
-  email: string | null;  
+  @Column({ type: 'string', nullable: true })
+  @Index({ unique: true, sparse: true })
+  email: string | null;
 
-  @Column({ type: 'varchar' })
+  @Column({ type: 'string' })
   password: string;
 
   @Column({ type: 'boolean', default: false })
@@ -39,10 +37,4 @@ export class User {
 
   @UpdateDateColumn()
   updatedAt: Date;
-
-  @OneToMany(() => TodoCategory, (category) => category.user)
-  categories: TodoCategory[];
-
-  @OneToMany(() => TodoTask, (task) => task.user)
-  tasks: TodoTask[];
 }

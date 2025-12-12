@@ -1,4 +1,4 @@
-import { Repository } from 'typeorm';
+import { Repository, ObjectId } from 'typeorm';
 import { AppDataSource } from '../config/database';
 import { TodoCategory } from '../entities/Category';
 
@@ -10,37 +10,49 @@ export class CategoryRepository {
   }
 
   async create(categoryData: Partial<TodoCategory>): Promise<TodoCategory> {
-    const category = this.repository.create(categoryData);
+    // Remove user object if present (MongoDB uses userId string)
+    const data = { ...categoryData };
+    delete (data as any).user; // Remove user object reference
+    
+    const category = this.repository.create(data);
     return await this.repository.save(category);
   }
 
   async findByUser(userId: string): Promise<TodoCategory[]> {
     return await this.repository.find({
-      where: { user: { id: userId } },
-      order: { createdAt: 'DESC' },
+      where: { userId: userId }, // Use userId string, not user object
+      order: { createdAt: 'DESC' }
     });
   }
 
   async findById(id: string, userId: string): Promise<TodoCategory | null> {
     return await this.repository.findOne({
-      where: { id, user: { id: userId } },
-      relations: ['tasks'],
+      where: { 
+        _id: new ObjectId(id),
+        userId: userId 
+      }
     });
   }
 
   async update(id: string, userId: string, categoryData: Partial<TodoCategory>): Promise<TodoCategory | null> {
-    await this.repository.update({ id, user: { id: userId } }, categoryData);
-    return await this.findById(id, userId);
+    const category = await this.findById(id, userId);
+    if (!category) return null;
+    
+    Object.assign(category, categoryData);
+    return await this.repository.save(category);
   }
 
   async delete(id: string, userId: string): Promise<boolean> {
-    const result = await this.repository.delete({ id, user: { id: userId } });
+    const result = await this.repository.delete({
+      _id: new ObjectId(id),
+      userId: userId
+    });
     return result.affected ? result.affected > 0 : false;
   }
 
   async countUserCategories(userId: string): Promise<number> {
     return await this.repository.count({
-      where: { user: { id: userId } },
+      where: { userId: userId }
     });
   }
 }
