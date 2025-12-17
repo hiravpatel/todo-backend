@@ -1,48 +1,43 @@
+// src/entities/Category.ts
 import { 
-    Entity, 
-    PrimaryGeneratedColumn, 
-    Column, 
-    CreateDateColumn, 
-    UpdateDateColumn, 
-    ManyToOne,
-    OneToMany,
-    JoinColumn
-  } from 'typeorm';
-  import { TodoTask } from './Task';
-  import { User } from './User';
-  
-  @Entity('todo_categories')
-  export class TodoCategory {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-  
-    @Column({ type: 'varchar', length: 100 })
-    name: string;
-  
-    @Column({ type: 'text', nullable: true })
-    description: string;
-  
-    @Column({ type: 'varchar', length: 50, nullable: true })
-    color: string;
-  
-    @Column({ type: 'varchar', length: 100, nullable: true })
-    icon: string;
-  
-    @CreateDateColumn()
-    createdAt: Date;
-  
-    @UpdateDateColumn()
-    updatedAt: Date;
-  
-    // Foreign key
-    @Column({ type: 'uuid' })
-    userId: string;
-  
-    // Relationships
-    @ManyToOne(() => User, (user) => user.categories, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'userId' })
-    user: User;
-  
-    @OneToMany(() => TodoTask, (task) => task.category)
-    tasks: TodoTask[];
+  Entity, 
+  ObjectIdColumn,
+  ObjectId,
+  Column, 
+  CreateDateColumn, 
+  UpdateDateColumn, 
+  Index
+} from 'typeorm';
+
+@Entity('todo_categories')
+export class TodoCategory {
+  @ObjectIdColumn()
+  _id: ObjectId;
+
+  get id(): string {
+    return this._id.toString();
   }
+
+  @Column({ type: 'string' })
+  name: string;
+
+  @Column({ type: 'string', nullable: true })
+  description: string;
+
+  @Column({ type: 'string', nullable: true })
+  color: string;
+
+  @Column({ type: 'string', nullable: true })
+  icon: string;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+
+  // Store user reference as string (ObjectId string)
+  @Column({ type: 'string' })
+  @Index()
+  userId: string;
+}

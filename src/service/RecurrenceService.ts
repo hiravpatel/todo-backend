@@ -1,21 +1,18 @@
-import { CreateRecurrenceDto, UpdateRecurrenceDto } from '../dto/recurrence.dto';
-import { TaskRecurrence } from '../entities/Recurrence';
-import { RecurrenceRepository } from '../repository/RecurrenceRepository';
 import { TaskRepository } from '../repository/TaskRepository';
+import { TodoTask } from '../entities/Task';
+import { CreateRecurrenceDto } from '../dto/recurrence.dto';
 
 export class RecurrenceService {
-  private recurrenceRepository: RecurrenceRepository;
   private taskRepository: TaskRepository;
 
   constructor() {
-    this.recurrenceRepository = new RecurrenceRepository();
     this.taskRepository = new TaskRepository();
   }
 
   async createRecurrence(taskId: string, userId: string, recurrenceData: CreateRecurrenceDto): Promise<{
     success: boolean;
     message: string;
-    recurrence?: TaskRecurrence;
+    task?: TodoTask;
   }> {
     try {
       // Verify task exists and belongs to user
@@ -42,16 +39,39 @@ export class RecurrenceService {
         };
       }
 
-      const recurrence = await this.recurrenceRepository.create({
-        ...recurrenceData,
-        task: task, // Pass the full task object from repository
+      // Initialize recurrences array if it doesn't exist
+      if (!task.recurrences) {
+        task.recurrences = [];
+      }
+
+      // Create recurrence object
+      const recurrence = {
+        pattern: recurrenceData.pattern,
+        interval: recurrenceData.interval || 1, // Provide default value
+        daysOfWeek: recurrenceData.daysOfWeek || [],
+        dayOfMonth: recurrenceData.dayOfMonth || undefined,
+        startDate: recurrenceData.startDate || undefined,
+        endDate: recurrenceData.endDate || undefined,
+        occurrences: recurrenceData.occurrences || undefined,
         isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+  
+  
+
+      // Add recurrence to task
+      task.recurrences.push(recurrence);
+
+      // Save the updated task
+      const updatedTask = await this.taskRepository.update(taskId, userId, {
+        recurrences: task.recurrences
       });
 
       return {
         success: true,
         message: 'Recurrence created successfully',
-        recurrence,
+        task: updatedTask,
       };
     } catch (error) {
       console.error('Create recurrence error:', error);
@@ -62,19 +82,25 @@ export class RecurrenceService {
     }
   }
 
-  // ... rest of the methods remain the same
   async getTaskRecurrences(taskId: string, userId: string): Promise<{
     success: boolean;
     message: string;
-    recurrences?: TaskRecurrence[];
+    recurrences?: any[];
   }> {
     try {
-      const recurrences = await this.recurrenceRepository.findByTask(taskId, userId);
+      const task = await this.taskRepository.findById(taskId, userId);
+      
+      if (!task) {
+        return {
+          success: false,
+          message: 'Task not found',
+        };
+      }
 
       return {
         success: true,
         message: 'Recurrences retrieved successfully',
-        recurrences,
+        recurrences: task.recurrences || [],
       };
     } catch (error) {
       console.error('Get recurrences error:', error);
@@ -85,25 +111,44 @@ export class RecurrenceService {
     }
   }
 
-  async updateRecurrence(id: string, userId: string, recurrenceData: UpdateRecurrenceDto): Promise<{
+  async updateRecurrence(taskId: string, userId: string, recurrenceIndex: number, updateData: Partial<CreateRecurrenceDto>): Promise<{
     success: boolean;
     message: string;
-    recurrence?: TaskRecurrence;
+    task?: TodoTask;
   }> {
     try {
-      const recurrence = await this.recurrenceRepository.update(id, userId, recurrenceData);
+      const task = await this.taskRepository.findById(taskId, userId);
       
-      if (!recurrence) {
+      if (!task || !task.recurrences) {
+        return {
+          success: false,
+          message: 'Task not found or no recurrences',
+        };
+      }
+
+      if (recurrenceIndex < 0 || recurrenceIndex >= task.recurrences.length) {
         return {
           success: false,
           message: 'Recurrence not found',
         };
       }
 
+      // Update the recurrence
+      task.recurrences[recurrenceIndex] = {
+        ...task.recurrences[recurrenceIndex],
+        ...updateData,
+        updatedAt: new Date(),
+      };
+
+      // Save the updated task
+      const updatedTask = await this.taskRepository.update(taskId, userId, {
+        recurrences: task.recurrences
+      });
+
       return {
         success: true,
         message: 'Recurrence updated successfully',
-        recurrence,
+        task: updatedTask,
       };
     } catch (error) {
       console.error('Update recurrence error:', error);
@@ -114,19 +159,34 @@ export class RecurrenceService {
     }
   }
 
-  async deleteRecurrence(id: string, userId: string): Promise<{
+  async deleteRecurrence(taskId: string, userId: string, recurrenceIndex: number): Promise<{
     success: boolean;
     message: string;
   }> {
     try {
-      const deleted = await this.recurrenceRepository.delete(id, userId);
+      const task = await this.taskRepository.findById(taskId, userId);
       
-      if (!deleted) {
+      if (!task || !task.recurrences) {
+        return {
+          success: false,
+          message: 'Task not found or no recurrences',
+        };
+      }
+
+      if (recurrenceIndex < 0 || recurrenceIndex >= task.recurrences.length) {
         return {
           success: false,
           message: 'Recurrence not found',
         };
       }
+
+      // Remove recurrence from array
+      task.recurrences.splice(recurrenceIndex, 1);
+
+      // Save the updated task
+      await this.taskRepository.update(taskId, userId, {
+        recurrences: task.recurrences
+      });
 
       return {
         success: true,

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { AttachmentController } from '../controller/AttechmentController';
 import { authenticate } from '../middleware/auth';
+import { AttachmentController } from '../controller/AttechmentController';
 
 const router = Router();
 const attachmentController = new AttachmentController();
@@ -91,7 +91,7 @@ router.get('/tasks/:taskId/attachments', attachmentController.getAll);
 
 /**
  * @swagger
- * /attachments/{id}:
+ * /tasks/{taskId}/attachments/{attachmentId}:
  *   delete:
  *     summary: Delete an attachment
  *     tags: [Attachments]
@@ -99,7 +99,12 @@ router.get('/tasks/:taskId/attachments', attachmentController.getAll);
  *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: id
+ *         name: taskId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: attachmentId
  *         required: true
  *         schema:
  *           type: string
@@ -107,11 +112,11 @@ router.get('/tasks/:taskId/attachments', attachmentController.getAll);
  *       200:
  *         description: Attachment deleted successfully
  */
-router.delete('/:id', attachmentController.delete);
+router.delete('/tasks/:taskId/attachments/:attachmentId', attachmentController.delete);
 
 /**
  * @swagger
- * /attachments/{id}/download:
+ * /tasks/{taskId}/attachments/{attachmentId}/download:
  *   get:
  *     summary: Download an attachment
  *     tags: [Attachments]
@@ -119,7 +124,12 @@ router.delete('/:id', attachmentController.delete);
  *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: id
+ *         name: taskId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: attachmentId
  *         required: true
  *         schema:
  *           type: string
@@ -132,6 +142,31 @@ router.delete('/:id', attachmentController.delete);
  *               type: string
  *               format: binary
  */
-router.get('/:id/download', attachmentController.download);
+router.get('/tasks/:taskId/attachments/:attachmentId/download', attachmentController.download);
+
+/**
+ * @swagger
+ * /tasks/{taskId}/attachments/{attachmentId}/url:
+ *   get:
+ *     summary: Get attachment URL (for Cloudinary)
+ *     tags: [Attachments]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: taskId
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: attachmentId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Attachment URL retrieved successfully
+ */
+router.get('/tasks/:taskId/attachments/:attachmentId/url', attachmentController.getUrl);
 
 export default router;

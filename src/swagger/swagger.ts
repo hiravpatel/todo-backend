@@ -35,10 +35,6 @@ const options = {
         name: 'Authentication',
         description: 'User authentication endpoints'
       },
-      {
-        name: 'Users',
-        description: 'User management endpoints'
-      }
     ],
     components: {
       securitySchemes: {

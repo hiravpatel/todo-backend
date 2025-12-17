@@ -26,12 +26,13 @@ export class SubtaskService {
           message: 'Task not found',
         };
       }
-  
+
+      // For MongoDB, pass taskId as string, not task object
       const subtask = await this.subtaskRepository.create({
         ...subtaskData,
-        task: task, // Pass the full task object
+        taskId: taskId, // Store taskId as string
       });
-  
+
       return {
         success: true,
         message: 'Subtask created successfully',
@@ -45,7 +46,7 @@ export class SubtaskService {
       };
     }
   }
-  
+
   async getTaskSubtasks(taskId: string, userId: string): Promise<{
     success: boolean;
     message: string;
